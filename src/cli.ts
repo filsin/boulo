@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { dirname, join, resolve } from "node:path";
 import yargs from "yargs";
+import type { Argv } from "yargs";
 import { hideBin } from "yargs/helpers";
 import { generateCV, generateLetter } from "./generate.ts";
 import { loadApplication, loadLetter, UserError } from "./load.ts";
@@ -40,6 +41,12 @@ function applicationPath(data: string, name: string, extension: string) {
   return join(data, "applications", `${name}.${extension}`);
 }
 
+const pdfOptions = <T>(y: Argv<T>) =>
+  y
+    .option("template", { alias: "t", type: "string", describe: "Nom, ou chemin d'un .tsx" })
+    .option("locale", { alias: "l", choices: Locale.options, describe: "Langue" })
+    .option("out", { alias: "o", type: "string", describe: "PDF à écrire" });
+
 await yargs(hideBin(process.argv))
   .scriptName("boulo")
   .locale("fr")
@@ -49,11 +56,9 @@ await yargs(hideBin(process.argv))
     "cv",
     "Génère le CV",
     (y) =>
-      y
-        .option("for", { type: "string", describe: "Candidature à cibler (applications/<nom>.yaml)" })
-        .option("template", { alias: "t", type: "string", describe: "Nom, ou chemin d'un .tsx" })
-        .option("locale", { alias: "l", choices: Locale.options, describe: "Langue" })
-        .option("out", { alias: "o", type: "string", describe: "PDF à écrire" }),
+      pdfOptions(
+        y.option("for", { type: "string", describe: "Candidature à cibler (applications/<nom>.yaml)" }),
+      ),
     async (args) => {
       const path = args.for && applicationPath(args.data, args.for, "yaml");
       const file = path ? { path, template: (await loadApplication(path)).template } : undefined;
@@ -72,11 +77,7 @@ await yargs(hideBin(process.argv))
     "letter <nom>",
     "Génère la lettre de motivation applications/<nom>.md",
     (y) =>
-      y
-        .positional("nom", { type: "string", demandOption: true, describe: "Candidature" })
-        .option("template", { alias: "t", type: "string", describe: "Nom, ou chemin d'un .tsx" })
-        .option("locale", { alias: "l", choices: Locale.options, describe: "Langue" })
-        .option("out", { alias: "o", type: "string", describe: "PDF à écrire" }),
+      pdfOptions(y.positional("nom", { type: "string", demandOption: true, describe: "Candidature" })),
     async (args) => {
       const path = applicationPath(args.data, args.nom, "md");
       const { meta } = await loadLetter(path);

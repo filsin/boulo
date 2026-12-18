@@ -6,6 +6,10 @@ import { z } from "zod";
 const yamlDate = (pattern: RegExp, message: string) =>
   z.preprocess((v) => (typeof v === "number" ? String(v) : v), z.string().regex(pattern, message));
 
+/** Liste vide si le champ est absent. */
+const list = <T extends z.ZodType>(item: T) => z.array(item).default([]);
+const strings = z.array(z.string());
+
 const PartialDate = yamlDate(
   /^\d{4}(-(0[1-9]|1[0-2]))?$/,
   'date attendue au format "2022" ou "2022-03"',
@@ -27,10 +31,7 @@ export const SectionName = z.enum([
   "interests",
 ]);
 
-const Highlight = z.strictObject({
-  text: z.string(),
-  tags: z.array(z.string()).default([]),
-});
+const Highlight = z.strictObject({ text: z.string(), tags: list(z.string()) });
 
 const Entry = {
   id: z.string(),
@@ -39,14 +40,10 @@ const Entry = {
   start: PartialDate,
   /** `null` : en cours. */
   end: PartialDate.nullable(),
-  highlights: z.array(Highlight).default([]),
+  highlights: list(Highlight),
 };
 
-const Experience = z.strictObject({
-  ...Entry,
-  role: z.string(),
-  stack: z.array(z.string()).default([]),
-});
+const Experience = z.strictObject({ ...Entry, role: z.string(), stack: list(z.string()) });
 
 const Education = z.strictObject({ ...Entry, degree: z.string() });
 
@@ -55,8 +52,8 @@ const Project = z.strictObject({
   name: z.string(),
   url: Url.optional(),
   description: z.string().optional(),
-  highlights: z.array(Highlight).default([]),
-  stack: z.array(z.string()).default([]),
+  highlights: list(Highlight),
+  stack: list(z.string()),
 });
 
 /** Un simple nom, ou un nom avec un niveau de 1 à 5. */
@@ -78,38 +75,32 @@ export const ProfileSchema = z.strictObject({
     /** Chemin relatif au profil. Une image carrée, JPEG ou PNG. */
     photo: z.string().optional(),
     /** Infos libres sous le titre : "Permis B", "23 ans"… */
-    details: z.array(z.string()).default([]),
-    links: z.array(z.strictObject({ label: z.string(), url: Url })).default([]),
+    details: list(z.string()),
+    links: list(z.strictObject({ label: z.string(), url: Url })),
     summary: z.string().optional(),
   }),
-  experience: z.array(Experience).default([]),
-  education: z.array(Education).default([]),
-  volunteering: z.array(Experience).default([]),
-  projects: z.array(Project).default([]),
-  skills: z
-    .array(z.strictObject({ category: z.string(), items: z.array(SkillItem) }))
-    .default([]),
-  languages: z
-    .array(
-      z.strictObject({
-        name: z.string(),
-        level: z.enum(["native", "A1", "A2", "B1", "B2", "C1", "C2"]),
-        /** Par exemple un score : "TOEIC 900". */
-        note: z.string().optional(),
-      }),
-    )
-    .default([]),
-  certifications: z
-    .array(
-      z.strictObject({
-        name: z.string(),
-        issuer: z.string().optional(),
-        date: PartialDate.optional(),
-        url: Url.optional(),
-      }),
-    )
-    .default([]),
-  interests: z.array(Interest).default([]),
+  experience: list(Experience),
+  education: list(Education),
+  volunteering: list(Experience),
+  projects: list(Project),
+  skills: list(z.strictObject({ category: z.string(), items: z.array(SkillItem) })),
+  languages: list(
+    z.strictObject({
+      name: z.string(),
+      level: z.enum(["native", "A1", "A2", "B1", "B2", "C1", "C2"]),
+      /** Par exemple un score : "TOEIC 900". */
+      note: z.string().optional(),
+    }),
+  ),
+  certifications: list(
+    z.strictObject({
+      name: z.string(),
+      issuer: z.string().optional(),
+      date: PartialDate.optional(),
+      url: Url.optional(),
+    }),
+  ),
+  interests: list(Interest),
 });
 
 export const ApplicationSchema = z.strictObject({
@@ -122,12 +113,12 @@ export const ApplicationSchema = z.strictObject({
   sections: z.array(SectionName).optional(),
   include: z
     .strictObject({
-      experience: z.array(z.string()).optional(),
-      education: z.array(z.string()).optional(),
-      volunteering: z.array(z.string()).optional(),
-      projects: z.array(z.string()).optional(),
+      experience: strings.optional(),
+      education: strings.optional(),
+      volunteering: strings.optional(),
+      projects: strings.optional(),
       /** Garde les réalisations portant un de ces tags, et celles sans tag. */
-      tags: z.array(z.string()).optional(),
+      tags: strings.optional(),
     })
     .default({}),
   /** Nombre de réalisations gardées par entrée (les premières), par section. */

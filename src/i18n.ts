@@ -1,47 +1,42 @@
-import type { Locale, SectionName } from "./schema.ts";
+import type { Locale } from "./schema.ts";
 
-const strings: Record<Locale, Labels> = {
-  fr: {
-    about: "À propos",
-    present: "aujourd'hui",
-    native: "Langue maternelle",
-    subject: "Objet",
-    sections: {
-      experience: "Expérience",
-      education: "Formation",
-      volunteering: "Engagement associatif",
-      projects: "Projets",
-      skills: "Compétences",
-      languages: "Langues",
-      certifications: "Certifications",
-      interests: "Centres d'intérêt",
-    },
-  },
-  en: {
-    about: "About",
-    present: "present",
-    native: "Native",
-    subject: "Subject",
-    sections: {
-      experience: "Experience",
-      education: "Education",
-      volunteering: "Volunteering",
-      projects: "Projects",
-      skills: "Skills",
-      languages: "Languages",
-      certifications: "Certifications",
-      interests: "Interests",
-    },
+const fr = {
+  about: "À propos",
+  present: "aujourd'hui",
+  native: "Langue maternelle",
+  subject: "Objet",
+  sections: {
+    experience: "Expérience",
+    education: "Formation",
+    volunteering: "Engagement associatif",
+    projects: "Projets",
+    skills: "Compétences",
+    languages: "Langues",
+    certifications: "Certifications",
+    interests: "Centres d'intérêt",
   },
 };
 
-export type Labels = {
-  about: string;
-  present: string;
-  native: string;
-  subject: string;
-  sections: Record<SectionName, string>;
+export type Labels = typeof fr;
+
+const en: Labels = {
+  about: "About",
+  present: "present",
+  native: "Native",
+  subject: "Subject",
+  sections: {
+    experience: "Experience",
+    education: "Education",
+    volunteering: "Volunteering",
+    projects: "Projects",
+    skills: "Skills",
+    languages: "Languages",
+    certifications: "Certifications",
+    interests: "Interests",
+  },
 };
+
+const strings: Record<Locale, Labels> = { fr, en };
 
 export type LabelOverrides = Partial<Omit<Labels, "sections">> & {
   sections?: Partial<Labels["sections"]>;
