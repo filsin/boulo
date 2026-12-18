@@ -1,0 +1,81 @@
+# Données fictives : remplace-les par les tiennes.
+# Une version anglaise peut vivre dans profile.en.yaml (utilisée avec --locale en).
+basics:
+  name: Camille Martin
+  headline: Développement full-stack
+  email: camille@example.com
+  phone: "+33 6 00 00 00 00"
+  location: Lyon
+  links:
+    - { label: GitHub, url: https://github.com/exemple }
+  summary: |
+    Cinq ans d'expérience sur des produits web, du prototype à la production,
+    avec un goût pour les interfaces rapides et les outils internes.
+
+experience:
+  - id: acme-dev
+    organization: Nova Commerce
+    role: Ingénierie full-stack
+    location: Lyon
+    start: "2022-03"
+    end: null # null = en cours
+    highlights:
+      - text: Réduction du temps de build de 60 % en parallélisant la CI
+        tags: [devops]
+      - text: Refonte du tunnel de paiement, utilisé par 40 000 clients par mois
+        tags: [frontend]
+      - text: Accompagnement de deux personnes en alternance
+    stack: [TypeScript, React, PostgreSQL]
+  - id: studio-front
+    organization: Studio Pixel
+    role: Développement frontend
+    location: Grenoble
+    start: "2019-09"
+    end: "2022-02"
+    highlights:
+      - text: Création d'une bibliothèque de composants partagée par six projets
+        tags: [frontend]
+      - text: Mise en place des tests de bout en bout
+        tags: [qualité]
+    stack: [Vue, Sass]
+
+education:
+  - id: master-info
+    organization: Université Lyon 1
+    degree: Master informatique
+    location: Lyon
+    start: "2017"
+    end: "2019"
+
+volunteering:
+  - id: atelier-code
+    organization: Les Ateliers du Code
+    role: Animation d'ateliers
+    start: "2020"
+    end: null
+    highlights:
+      - text: Initiation à la programmation pour des groupes de 12 collégiens
+
+projects:
+  - id: meteo
+    name: Météo CLI
+    url: https://github.com/exemple/meteo
+    description: Prévisions météo dans le terminal.
+    stack: [Rust]
+
+skills:
+  - category: Langages
+    items: [TypeScript, Rust, SQL]
+  - category: Frontend
+    items: [React, Vue, Tailwind]
+  - category: Outils
+    items: [Docker, GitHub Actions]
+
+languages:
+  - { name: Français, level: native }
+  - { name: Anglais, level: C1 }
+
+certifications:
+  - { name: AWS Cloud Practitioner, issuer: Amazon, date: "2023-05" }
+
+interests: [Escalade, Photographie argentique]

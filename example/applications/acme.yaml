@@ -1,0 +1,7 @@
+template: classic
+locale: fr
+headline: Développement frontend
+sections: [experience, projects, education, skills, languages]
+include:
+  experience: [acme-dev, studio-front]
+  tags: [frontend]
