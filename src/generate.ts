@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { ReactNode } from "react";
@@ -69,10 +70,14 @@ export async function generateLetter({ template, letter, ...options }: GenerateL
 const ASSETS = join(import.meta.dir, "../assets");
 const FONT_FILES = new Bun.Glob("**/*.{woff2,woff,ttf,otf}");
 
+/** Le dossier assets est facultatif : il n'existe pas dans un clone. */
+const installedFonts = async () =>
+  existsSync(ASSETS)
+    ? (await Array.fromAsync(FONT_FILES.scan({ cwd: ASSETS, absolute: true }))).sort()
+    : [];
+
 async function loadFonts(paths?: string[]) {
-  const files =
-    paths ??
-    (await Array.fromAsync(FONT_FILES.scan({ cwd: ASSETS, absolute: true }))).sort();
+  const files = paths ?? (await installedFonts());
   return Promise.all(
     files.map(async (path) => {
       const file = Bun.file(path);

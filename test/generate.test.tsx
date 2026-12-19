@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { cvTemplates, generateCV, generateLetter, letterTemplates } from "boulo";
 import type { CVTemplate } from "boulo";
 
@@ -59,7 +59,7 @@ test("le template reçoit les données et les libellés remplacés, sans police 
 
 test("CLI : init, puis CV avec un template personnel, sans jamais écraser", async () => {
   const data = join(dir, "data");
-  await Bun.write(join(data, ".gitkeep"), ""); // data/ existe déjà dans un clone
+  await Bun.write(join(data, "notes.txt"), ""); // un fichier sans rapport ne bloque pas init
   expect((await boulo("init", "-d", data)).code).toBe(0);
   const output = join(dir, "cli.pdf");
   const cv = await boulo("cv", "-d", data, "-t", "example/template.tsx", "-o", output);
@@ -69,6 +69,20 @@ test("CLI : init, puis CV avec un template personnel, sans jamais écraser", asy
   await Bun.write(join(data, "profile.yaml"), "à moi");
   expect((await boulo("init", "-d", data)).code).toBe(1);
   expect(await Bun.file(join(data, "profile.yaml")).text()).toBe("à moi");
+});
+
+test("CLI : dans un clone neuf, sans data, out ni assets", async () => {
+  const clone = join(dir, "clone");
+  await cp("src", join(clone, "src"), { recursive: true });
+  await cp("example", join(clone, "example"), { recursive: true });
+  await symlink(resolve("node_modules"), join(clone, "node_modules"));
+  for (const args of [["init"], ["cv"], ["letter", "acme"]]) {
+    const cli = Bun.spawn(["bun", "src/cli.ts", ...args], { cwd: clone, stderr: "pipe" });
+    expect(await new Response(cli.stderr).text()).toBe("");
+    expect(await cli.exited).toBe(0);
+  }
+  expect(await isPdf(join(clone, "out/cv.pdf"))).toBe(true);
+  expect(await isPdf(join(clone, "out/letter-acme.pdf"))).toBe(true);
 });
 
 test.each([

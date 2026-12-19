@@ -1,10 +1,7 @@
 node_modules/
 .DS_Store
 
-# These folders exist in the repository, but their contents stay local.
-/data/*
-!/data/.gitkeep
-/out/*
-!/out/.gitkeep
-/assets/*
-!/assets/.gitkeep
+# These folders stay local.
+/data/
+/out/
+/assets/

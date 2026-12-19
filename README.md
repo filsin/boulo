@@ -25,7 +25,7 @@ bun install
 bun boulo init
 ```
 
-`init` fills `data/` with a fictional profile, and never overwrites an existing file.
+`init` creates `data/` with a fictional profile, and never overwrites an existing file.
 
 ## Usage
 
@@ -107,7 +107,7 @@ await generateCV({
 
 ## Fonts
 
-Every font placed in `assets/` (`.woff2`, `.woff`, `.ttf`, `.otf`) is loaded automatically.
+To add fonts, create an `assets/` folder at the root of the project. Every font placed in it (`.woff2`, `.woff`, `.ttf`, `.otf`) is loaded automatically.
 
 The built-in templates are designed for [Satoshi](https://www.fontshare.com/fonts/satoshi) and [Cabinet Grotesk](https://www.fontshare.com/fonts/cabinet-grotesk). Their license does not allow redistributing them here, so download them and copy these files from the `Fonts/WEB/fonts` folder of each zip into `assets/`:
 
@@ -118,7 +118,7 @@ Without them, text falls back to Geist, which is built into Takumi.
 
 ## Your data stays on your machine
 
-Git ignores the contents of `data/`, `out/` and `assets/`. That also means they are not backed up, so keep a copy of `data/`.
+Git ignores `data/`, `out/` and `assets/`. That also means they are not backed up, so keep a copy of `data/`.
 
 ## Development
 
